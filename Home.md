@@ -10,6 +10,7 @@ Before `phaseRB` can be run the read variant mapper module must be compiled. Thi
 </pre>
 
 <br>
+<br>
 
 ## Step 02: Run ReadBackPhasing
 Running readbackphasing for any individual requires BAM and VCF file for that individual. 
@@ -19,10 +20,15 @@ Running readbackphasing for any individual requires BAM and VCF file for that in
 python phaser.py --bam realigned_ms01e.chr2n3.bam --vcf phased.MySpF1.chr2n3.vcf.gz --sample ms01e --o ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0
 </pre>
 
+<br>
+
+**Run haplotype phasing for a single sample with multiple BAMs:**  
 If you have multiple BAM files from the same genome (or individual) it may be provided together as comma separated file. The BAM files from genomic and RNAseq reads may be provided together.
 <pre>
 python phaser.py --bam realigned_ms01eBam01.chr2n3.bam,realigned_ms01eBam02.chr2n3.bam --vcf phased.MySpF1.chr2n3.vcf.gz --sample ms01e --o ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0
 </pre>
+
+<br>
 
 **Running haplotype phasing in memory efficient mode:**
 <pre>
