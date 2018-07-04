@@ -1,11 +1,12 @@
 Welcome to the phaseRB wiki!
 
 Compile **`phaseRB`**
-<pre/>
+
+<pre>
 > cd phaser/phaser/
 > python setup.py build_ext –inplace
 > cd ../../
-<pre/>
+<pre>
 
 
 Running haplotype phasing in memory efficient mode:
