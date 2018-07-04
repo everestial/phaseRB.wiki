@@ -1,6 +1,6 @@
 Welcome to the phaseRB wiki!
 
-**Compile `phaseRB`**
+**Compile `phaseRB`**  
 Before `phaseRB` can be run the read variant mapper module must be compiled. This requires [Cython](http://cython.org) and can be performed with the following command: "python2.7 setup.py build_ext --inplace". **NOTE** Cython requires the package python-devel to be installed. This can be installed using a package manager using e.g. "yum install python-devel.x86_64".
 
 <pre>
