@@ -7,7 +7,7 @@ Welcome to the phaseRB wiki!
 > cd ../../
 </pre>
 
-<br>
+
 
 **Running haplotype phasing in memory efficient mode:**
 </pre>
