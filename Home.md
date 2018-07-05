@@ -26,6 +26,7 @@ $ python phaser.py --bam Example/ms01e.test.sorted.bam --vcf Example/test.vcf.gz
 ##################################################
               Welcome to phASER v1.0.1
   Author: Stephane Castel (scastel@nygenome.org)
+  Updated by: Bishwa K. Giri (bkgiri@uncg.edu)
 ##################################################
 
 #1. Loading heterozygous variants into intervals...
@@ -77,12 +78,12 @@ $ python phaser.py --bam ms01e.test.sorted01.bam,ms01e.test.sorted02.bam --vcf t
 **Running haplotype phasing in memory efficient mode:**  
 If there are numerous scaffolds (or chromosomes) or if your don't have as much memory to load all the aligned BAM reads onto memory, you may process phaser in a memory efficient mode. **Actually, if RAM is limited running on memory efficient mode is way faster than not, where input BAM file >= 1/2 RAM memory.**
 
-<pre>
-$ python phaser.py --bam Example/ms01e.test.sorted.bam --vcf Example/test.vcf.gz --sample ms01e --o Example/test_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 --process_slow 1
+<pre>$ python phaser.py --bam Example/ms01e.test.sorted.bam --vcf Example/test.vcf.gz --sample ms01e --o Example/ms01e_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 --process_slow 1
 
 ##################################################
               Welcome to phASER v1.0.1
   Author: Stephane Castel (scastel@nygenome.org)
+  Updated by: Bishwa K. Giri (bkgiri@uncg.edu)
 ##################################################
 
 #1. Loading heterozygous variants into intervals...
@@ -94,6 +95,7 @@ $ python phaser.py --bam Example/ms01e.test.sorted.bam --vcf Example/test.vcf.gz
 
      creating variant mapping table...
           33 heterozygous sites being used for phasing (0 filtered, 2 indels excluded, 35 unphased)
+
 #2. Retrieving reads that overlap heterozygous sites...
      file: Example/ms01e.test.sorted.bam
           minimum mapq: 40
@@ -120,10 +122,11 @@ COMPLETED using 2023 reads in 0 seconds using 1 threads
      PHASED  31 of 33 all variants (= 0.939394) with at least one other variant
      GENOME WIDE PHASED  0 of 35 unphased variants (= 0.000000)
      GENOME WIDE PHASE CORRECTED  0 of 33 variants (= 0.000000)
-     Global maximum memory usage: 54.38 (mb)
+     Global maximum memory usage: 55.58 (mb)
 
      creating variant mapping table...
           9 heterozygous sites being used for phasing (0 filtered, 0 indels excluded, 9 unphased)
+
 #2. Retrieving reads that overlap heterozygous sites...
      file: Example/ms01e.test.sorted.bam
           minimum mapq: 40
@@ -150,7 +153,7 @@ COMPLETED using 250 reads in 0 seconds using 1 threads
      PHASED  8 of 9 all variants (= 0.888889) with at least one other variant
      GENOME WIDE PHASED  0 of 9 unphased variants (= 0.000000)
      GENOME WIDE PHASE CORRECTED  0 of 9 variants (= 0.000000)
-     Global maximum memory usage: 54.38 (mb)
+     Global maximum memory usage: 55.58 (mb)
 
 #8. Merging the results from several contigs/chromosome ...
 </pre>
@@ -160,7 +163,7 @@ COMPLETED using 250 reads in 0 seconds using 1 threads
 **Running haplotype phasing in all sample mode:**  
 
 <pre>
-$ python phaser.py --bam Example/ms01e.test.sorted.bam --vcf Example/test.vcf.gz --sample ms01e --o Example/test_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 --process_slow 1
+$ python phaser.py --bam Example/ms01e.test.sorted.bam --vcf Example/test.vcf.gz --sample all --o Example/test_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 --process_slow 1
 </pre>
 
 
