@@ -163,7 +163,7 @@ COMPLETED using 250 reads in 0 seconds using 1 threads
 **Running haplotype phasing in all sample mode:**  
 
 <pre>
-$ python phaser.py --bam Example/ms01e.test.sorted.bam --vcf Example/test.vcf.gz --sample all --o Example/test_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 --process_slow 1
+$ python phaser.py --bam *.test.sorted.bam --vcf Example/test.vcf.gz --multisample 1 --o output_folder/* --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 --process_slow 1
 </pre>
 
 
