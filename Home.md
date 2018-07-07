@@ -88,8 +88,10 @@ The End :)  :)
 <pre>$ python phaser.py --bam Example/ms01e.test.bam --vcf Example/test.vcf.gz --sample ms01e --o Example/ms01e_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 --chr 2
 </pre>
 
+<br>
 
 **Run haplotype phasing for a single sample with multiple BAMs:**  
+*Note: you can supply multiple bam for one single sample, but not multiple VCF.  
 If you have multiple BAM files from the same genome (or individual) it may be provided together as comma separated file. The BAM files from genomic and RNAseq reads may be provided together.
 
 <pre>$ python phaser.py --bam Example/ms01e.test02.bam,Example/ms01e.test.bam --vcf Example/test.vcf.gz --sample ms01e --o Example/ms01e_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 
