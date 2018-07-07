@@ -50,18 +50,20 @@ Now, the VCF file should be ready for RBphasing.
 <br>
 <br>
 
-## Step 02: Run ReadBackPhasing
-Now, we can run readbackphasing for any individual using the BAM and VCF file. You follow one or more of the given methods below.
+## Step 03: Run ReadBackPhasing
+
+*Note: 
+  - phaseRB comes with lots of optional flags, because the code was borrowed from `phaser` and was optimized for RBphasing, memory usage and multisample. I am not going into too much technical details, but for RBphasing purpose we are just going to use following flags: `mapq, --baseq, --paired_end, --id_separator, --pass_only`. 
+  - Also, `mapq` and `baseq` may be ignored or kept at minimal if your BAM has already been pre-filtered.
+  - We are also ignoring `--gw_phase_vcf` and other flags associated with it because we are not interested in phasing `GT` at the moment, rather we only want short/medium size phased blocks which are kept separate using a unique index value. When **`phaseRB`** creates a phased VCF output the **`FORMAT`** field tag **`PG`** represent the phased genotype state and **`PI`** represents the unique index of that block.
+
+Now, we can run readbackphasing for any individual using the BAM and VCF file. You may follow one or more of the given methods below.
+
+
+### Single sample mode:
 
 <pre>
-*Note: 
-  - phaseRB comes with lots of optional flags, because the code was borrowed from `phaser` and was optimized for RBphasing, memory usage and multisample. I am not going into too much technical details, but for RBphasing purpose we are just going to use following flags: `mapq, --baseq, --paired_end, --id_separator, --pass_only`
-`mapq` and `baseq` may be ignored or kept at minimal if your BAM has already been pre-filtered.
-  - We are also ignoring `--gw_phase_vcf` and other flags associated with it because we are not interested in phasing `GT` at the moment, rather we only want short/medium size phased blocks which are kept separate using a unique index value. When **`phaseRB`** creates a phased VCF output the **`FORMAT`** field tag **`PG`** represent the phased genotype state and **`PI`** represents the unique index of that block.
-</pre>
-
-**Run RBphasing for a single sample:**
-<pre>$ python phaser.py --bam Example/ms01e.test.bam --vcf Example/test.vcf.gz --sample ms01e --o Example/ms01e_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0
+$ python phaser.py --bam Example/ms01e.test.bam --vcf Example/test.vcf.gz --sample ms01e --o Example/ms01e_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0
 
 ##################################################
               Welcome to phASER v1.0.1
@@ -132,9 +134,9 @@ The End :)  :)
 <br>
 <br>
 
-**Run haplotype phasing for a single sample with multiple BAMs:**  
+### Single sample with multiple BAMs mode:
 
-    Sometimes you may have multiple bams for the same single sample, eg. from different sequencing run, methods (like Illumina and PacBio), or BAM from both genome and RNAseq reads. In that case multiple BAMs can be provided together as comma separated file. **BAM from two different samples should not be used.**
+Sometimes you may have multiple bams for the same single sample, eg. from different sequencing run, methods (like Illumina and PacBio), or BAM from both genome and RNAseq reads. In that case multiple BAMs can be provided together as comma separated file. **BAM from two different samples should not be used.**
 
 <pre>
 $ python phaser.py --bam Example/ms01e.test02.bam,Example/ms01e.test.bam --vcf Example/test.vcf.gz --sample ms01e --o Example/ms01e_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0
@@ -202,11 +204,16 @@ The End :)  :)
 </pre>
 
 <br>
+<br>
 
-**Running haplotype phasing in memory efficient mode:**  
-    If there are numerous scaffolds (or chromosomes) or if your don't have as much memory to load all the aligned BAM reads onto memory, you may process phaser in a memory efficient mode. **Actually, if RAM is limited running on memory efficient mode is way faster than not, where input BAM file >= 1/2 RAM memory.**
+### RBphasing in memory efficient mode:**  
 
-<pre>$ python phaser.py --bam Example/ms01e.test.bam --vcf Example/test.f1Only.vcf.gz --sample ms01e --o Example/ms01e_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 --process_slow 1
+  - Requires flag `--process_slow 1`.
+
+If there are numerous scaffolds (or chromosomes) or if your don't have as much memory to load all the aligned BAM reads onto memory, you may process phaser in a memory efficient mode using the flag `--process_slow 1`. This allows you to process BAM for each chromosome separately by putting it on a queue. **Actually, if RAM is limited, running memory efficient mode is way faster than not, where input BAM file >= 1/2 RAM memory.**
+
+<pre>
+$ python phaser.py --bam Example/ms01e.test.bam --vcf Example/test.f1Only.vcf.gz --sample ms01e --o Example/ms01e_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 --process_slow 1
 
 ##################################################
               Welcome to phASER v1.0.1
@@ -214,6 +221,7 @@ The End :)  :)
   Updated by: Bishwa K. Giri (bkgiri@uncg.edu)
 ##################################################
 
+Running phaseRB in single sample mode.
 #1. Loading heterozygous variants into intervals...
 Running phaserRB in single sample mode.
 
@@ -223,11 +231,9 @@ Processing sample named ms01e
     processing VCF...
     ReadBackPhasing is proceeding in a memory efficient mode.
     This process runs RBphasing for each chromosome separately.
-(&apos;unq chr list&apos;, [&apos;2&apos;, &apos;3&apos;])
      creating variant mapping table...
           34 heterozygous sites being used for phasing (0 filtered, 2 indels excluded, 36 unphased)
 
-2
 #2. Retrieving reads that overlap heterozygous sites...
      file: Example/ms01e.test.bam
           minimum mapq: 40
@@ -255,12 +261,11 @@ Processing sample named ms01e
      PHASED  32 of 34 all variants (= 0.941176) with at least one other variant
      GENOME WIDE PHASED  0 of 36 unphased variants (= 0.000000)
      GENOME WIDE PHASE CORRECTED  0 of 34 variants (= 0.000000)
-     Global maximum memory usage: 54.54 (mb)
+     Global maximum memory usage: 55.55 (mb)
 
      creating variant mapping table...
           9 heterozygous sites being used for phasing (0 filtered, 0 indels excluded, 9 unphased)
 
-3
 #2. Retrieving reads that overlap heterozygous sites...
      file: Example/ms01e.test.bam
           minimum mapq: 40
@@ -284,11 +289,11 @@ Processing sample named ms01e
      GT field is not being updated with phASER genome wide phase. This can be changed using the --gw_phase_vcf argument.
      Compressing and tabix indexing output VCF...
 
-     COMPLETED using 250 reads in 0 seconds using 1 threads
+     COMPLETED using 250 reads in 2 seconds using 1 threads
      PHASED  8 of 9 all variants (= 0.888889) with at least one other variant
      GENOME WIDE PHASED  0 of 9 unphased variants (= 0.000000)
      GENOME WIDE PHASE CORRECTED  0 of 9 variants (= 0.000000)
-     Global maximum memory usage: 54.54 (mb)
+     Global maximum memory usage: 55.55 (mb)
 
 #8. Merging the results from several contigs/chromosome ...
     - Merging splitted text files *.haplotypes.txt into one file for the given sample &quot;ms01e&quot;
@@ -298,28 +303,123 @@ Processing sample named ms01e
     - Merging splitted text files *.allele_config.txt into one file for the given sample &quot;ms01e&quot;
     - Merging splitted text files *.allelic_counts.txt into one file for the given sample &quot;ms01e&quot;
 
-COMPLETED ReadBackPhasing of sample named ms01e in 00:00:00 minutes.
+COMPLETED ReadBackPhasing of sample named ms01e in 00:00:03 minutes.
 
 The End :)  :)
 </pre>
 
 <br>
+<br>
 
-**Running haplotype phasing in all/multi sample mode:**
-Need following extra flags 
-  - `--multi_sample` is indicated as 1 (to include all the samples) or use comma separated sample names
-  - `--multi_bam` is indicated with `# + matching string names` for the bam files
-  - `--o` flag should also be indicated with `#` to capture matching string name.
-  - `merged_vcf` can be raised to merged the VCF of the multiple samples into one.
-  - *Note: you may use `process_slow` with or without in multi/all sample mode.
+### Running haplotype phasing in all/multi sample mode:
 
-<pre>$ python phaser.py --multi_bam Example/#.test.bam --vcf Example/test.f1Only.vcf.gz --multi_sample 1 --o Example/PhaseRB_multiSamples/#.phased --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 --process_slow 1 --merged_vcf Example/PhaseRB_multiSamples/allsample.phased.merged
+Requires following extra flags: 
+  - `--multi_sample` : use **1** (to include all the samples) or provide comma separated sample names.
+  - `--multi_bam` : provide bam names with matching path for all the sample except at **#** to indicate sample name.
+  - `--o` : provide output prefix with matching path for all the sample except at **#** to indicate sample name.
+  - `--merged_vcf` : output name prefix for the merged VCF of the multiple samples.
+  - *Note: you may use `--process_slow` with in multi/all sample mode if need be.
+
+**Run RBphasing on all the samples in multi-sample VCFs**
+  - make sure that all the samples in the VCF has the BAM file in appropriate path.
+  - The BAM and output prefix should have matching pattern except for the sample name.
+
+<pre>
+$ python phaser.py --multi_bam Example/#.test.bam --vcf Example/test.f1Only.vcf.gz --multi_sample 1 --o Example/PhaseRB_multiSamples/#.phased --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 --merged_vcf Example/PhaseRB_multiSamples/allsample.phased.merged
 </pre>
-
-**If you want only few multiple samples**
-<pre>python phaser.py --multi_bam Example/#.test.bam --vcf Example/test.f1Only.vcf.gz --multi_sample ms01e,ms02g --o Example/PhaseRB_multiSamples/#.phased --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 --process_slow 1 --merged_vcf Example/PhaseRB_multiSamples/allsample.phased.merged</pre>
 
 <br>
 
-## More tutorials to come ......
+**Run RBphasing on few multiple samples**
+  - provide comma separated sample names.
+  - can also raise memory efficient mode with the flag `--process_slow 1`.
+
+<pre>
+python phaser.py --multi_bam Example/#.test.bam --vcf Example/test.f1Only.vcf.gz --multi_sample ms01e,ms02g --o Example/PhaseRB_multiSamples/#.phased --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 --process_slow 1 --merged_vcf Example/PhaseRB_multiSamples/allsample.phased.merged
+</pre>
+
+<br>
+<br>
+
+## Expected Output: 
+All, the above RBphasing method produces RBphased VCF. The `PG` denotes the phased genotype and `PI` denotes the unique block index that phased genotype belongs to. 
+
+**A small snippet of single sample RBphased VCF:**
+```
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	ms01e
+2	14690003	.	A	G	.	.	AC=2;AN=8	GT:PG:PB:PI:PW:PC:PM	1/0:1|0:2-14690003-A-G,2-14690020-G-C,2-14690081-G-T,2-14690177-T-C:2:|:0.5:0
+2	14690020	.	G	C	.	.	AC=4;AN=8	GT:PG:PB:PI:PW:PC:PM	1/0:1|0:2-14690003-A-G,2-14690020-G-C,2-14690081-G-T,2-14690177-T-C:2:|:0.5:0
+2	14690081	.	G	T	.	.	AC=4;AN=8	GT:PG:PB:PI:PW:PC:PM	0/1:0|1:2-14690003-A-G,2-14690020-G-C,2-14690081-G-T,2-14690177-T-C:2:|:0.5:0
+2	14690931	.	T	A	.	.	AC=3;AN=8	GT:PG:PB:PI:PW:PC:PM	0/1:0|1:2-14690931-T-A,2-14690964-T-A,2-14691009-A-T:3:|:0.5:0
+2	14690964	.	T	A	.	.	AC=3;AN=6	GT:PG:PB:PI:PW:PC:PM	0/1:0|1:2-14690931-T-A,2-14690964-T-A,2-14691009-A-T:3:|:0.5:0
+2	14691009	.	A	T	.	.	AC=3;AN=6	GT:PG:PB:PI:PW:PC:PM	0/1:0|1:2-14690931-T-A,2-14690964-T-A,2-14691009-A-T:3:|:0.5:0
+2	14691060	.	G	GAT	.	.	AC=1;AN=4	GT:PG:PB:PI:PW:PC:PM	1/0:0/1:.:.:1/0:.:.
+2	14691063	.	A	ATT	.	.	AC=0;AN=4	GT:PG:PB:PI:PW:PC:PM	0/0:0/0:.:.:0/0:.:.
+2	14691152	.	T	A	.	.	AC=1;AN=6	GT:PG:PB:PI:PW:PC:PM	0/1:0|1:2-14691152-T-A,2-14691164-A-T:5:|:0.5:0
+2	14691164	.	A	T	.	.	AC=1;AN=6	GT:PG:PB:PI:PW:PC:PM	0/1:0|1:2-14691152-T-A,2-14691164-A-T:5:|:0.5:0
+
+```
+<br>
+
+**Interpreting the RBphase blocks:**
+  - Use PI (phase index) and PG (phase genotype) field values from FORMAT field.
+  - You can see that in the above single sample VCF we have 3 different phased haplotype blocks i.e 2,3 and 5. 
+  - Block-2 covers the variant at position 14690003, 14690020, 14690081.
+  - Heterogenous and hybrid genome will have longer RBphased blocks.
+
+**The above RBphased haplotype can be converted into HAPLOTYPE file as:**
+
+```
+CHROM    POS    REF    ALT    ms01e:PI    ms01e:PG    ms01e:PG_al
+2	14690003	A	G	2	1|0	G|A
+2	14690020	G	C	2	1|0	C|G
+2	14690081	G	T	2	0|1	G|T
+2	14690931	T	A	3	0|1	T|A
+2	14690964	T	A	3	0|1	T|A
+2	14691009	A	T	3	0|1	A|T
+2	14691060	G	GAT	.	.	.
+2	14691063	A	ATT	.	.	.
+2	14691152	T	A	5	0|1	T|A
+2	14691164	A	T	5	0|1	A|T
+```
+<br>
+
+If we take multiple samples into account we can create a large haplotype block as:
+```
+CHROM    POS    REF    ALT    ms01e:PI    ms01e:PG    ms01e:PG_al    ms02g:PI    ms02g:PG    ms02g:PG_al    ms03g:PI    ms03g:PG    ms03g:PG_al
+2	14690003	A	G	2	1|0	G|A
+2	14690020	G	C	2	1|0	C|G
+2	14690081	G	T	2	0|1	G|T
+2	14690931	T	A	3	0|1	T|A
+2	14690964	T	A	3	0|1	T|A
+2	14691009	A	T	3	0|1	A|T
+2	14691060	G	GAT	.	.	.
+2	14691063	A	ATT	.	.	.
+2	14691152	T	A	5	0|1	T|A
+2	14691164	A	T	5	0|1	A|T
+```
+
+**VCF to HAPLOTYPE file conversion can be done using [`VCF-Simplify`](https://github.com/everestial/VCF-Simplify).**
+
+<br>
+<br>
+
+## Next Step
+## Genome Wide Haplotype phasing: 
+
+The next step is to infer longer haplotype from each sample. For example, we can join blocks 2 and 3 in sample ms01e by calculating the LD (linkage disequilibrium) between blocks observed in other sample. 
+
+  - We can now use application [`phaseExtender`](https://github.com/everestial/phase-Extender) to extend the haplotype blocks in population of samples.
+  - We can now use application [`phaseStitcher`](https://github.com/everestial/pHASE-Stitcher) to extend haplotype blocks in F1 hybrids where RBphase data from mom & dad, if not from maternal & paternal background are available.
+
+Check out the tutorials for those two application.
+
+**Happy Phasing !**
+
+
+
+
+
+
+
 
