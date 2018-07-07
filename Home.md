@@ -368,6 +368,7 @@ All, the above RBphasing method produces RBphased VCF. The `PG` denotes the phas
   - Heterogenous and hybrid genome will have longer RBphased blocks.
 
 **The above RBphased haplotype can be converted into HAPLOTYPE file as:**
+  - sample:PG_al represent the IUPAC base representation of the genotype.
 
 ```
 CHROM    POS    REF    ALT    ms01e:PI    ms01e:PG    ms01e:PG_al
@@ -385,18 +386,74 @@ CHROM    POS    REF    ALT    ms01e:PI    ms01e:PG    ms01e:PG_al
 <br>
 
 If we take multiple samples into account we can create a large haplotype block as:
+  - I have remove the sample:PG to reduce file size.
+  - And merged REF and ALT alleles under all-alleles where the first base is REF.
+
 ```
-CHROM    POS    REF    ALT    ms01e:PI    ms01e:PG    ms01e:PG_al    ms02g:PI    ms02g:PG    ms02g:PG_al    ms03g:PI    ms03g:PG    ms03g:PG_al
-2	14690003	A	G	2	1|0	G|A
-2	14690020	G	C	2	1|0	C|G
-2	14690081	G	T	2	0|1	G|T
-2	14690931	T	A	3	0|1	T|A
-2	14690964	T	A	3	0|1	T|A
-2	14691009	A	T	3	0|1	A|T
-2	14691060	G	GAT	.	.	.
-2	14691063	A	ATT	.	.	.
-2	14691152	T	A	5	0|1	T|A
-2	14691164	A	T	5	0|1	A|T
+CHROM	POS	all-alleles	ms01e:PI	ms01e:PG_al	ms02g:PI	ms02g:PG_al	ms03g:PI	ms03g:PG_al	ms04h:PI	ms04h:PG_al
+2	14690003	A,G	2	G|A	.	.	5	A|G	.	.
+2	14690020	G,C	2	C|G	6	C|G	5	G|C	5	G|C
+2	14690081	G,T	2	G|T	6	G|T	5	T|G	5	T|G
+2	14690110	A,G	.	.	6	G|A	5	A|G	5	A|G
+2	14690126	A,C	.	.	6	C|A	5	A|C	5	A|C
+2	14690153	C,A	.	.	6	A|C	5	C|A	5	C|A
+2	14690165	C,T	.	.	6	T|C	5	C|T	5	C|T
+2	14690177	T,C	2	C|T	.	.	.	.	.	.
+2	14690197	C,T	.	.	6	T|C	.	.	.	.
+2	14690204	C,T	.	.	6	T|C	5	C|T	5	C|T
+2	14690221	A,G	.	.	6	G|A	.	.	.	.
+2	14690222	G,T	.	.	6	T|G	.	.	.	.
+2	14690242	A,T	.	.	6	T|A	.	.	.	.
+2	14690246	T,A	.	.	6	A|T	.	.	.	.
+2	14690252	A,T	.	.	6	T|A	.	.	.	.
+2	14690260	A,T	.	.	6	T|A	.	.	.	.
+2	14690283	T,G	.	.	6	G|T	.	.	.	.
+2	14690931	T,A	3	T|A	.	.	.	.	.	.
+2	14690964	T,A	3	T|A	.	.	.	.	.	.
+2	14691009	A,T	3	A|T	.	.	.	.	.	.
+2	14691152	T,A	5	T|A	.	.	.	.	.	.
+2	14691164	A,T	5	A|T	.	.	.	.	.	.
+```
+
+Example 02 (with better coverage between samples):
+```
+CHROM	POS	all-alleles	ms01e:PI	ms01e:PG_al	ms02g:PI	ms02g:PG_al	ms03g:PI	ms03g:PG_al	ms04h:PI	ms04h:PG_al
+2	15881550	C,T	.	.	.	.	.	.	9	T|C
+2	15881551	A,T	.	.	.	.	.	.	9	T|A
+2	15881553	C,A	4	C|A	.	.	.	.	.	.
+2	15881764	T,C	4	C|T	7	C|T	.	.	.	.
+2	15881767	C,T	.	.	7	T|C	.	.	.	.
+2	15881944	C,T	4	T|C	.	.	7	C|T	8	C|T
+2	15881974	C,A	4	A|C	.	.	7	C|A	8	C|A
+2	15881989	C,A	.	.	7	A|C	.	.	.	.
+2	15882091	A,T	4	A|T	7	A|T	7	T|A	.	.
+2	15882148	T,G	.	.	.	.	.	.	8	T|G
+2	15882328	T,A	4	A|T	.	.	.	.	.	.
+2	15882364	T,G	4	G|T	.	.	.	.	.	.
+2	15882451	T,C	4	C|T	5	C|T	.	.	.	.
+2	15882454	T,C	4	C|T	5	C|T	.	.	.	.
+2	15882493	T,C	4	C|T	5	C|T	.	.	.	.
+2	15882505	T,A	4	A|T	5	A|T	.	.	.	.
+2	15882583	G,T	.	.	.	.	.	.	4	G|T
+2	15882592	G,A	4	A|G	5	A|G	4	G|A	4	G|A
+2	15882601	C,T	.	.	.	.	.	.	4	T|C
+2	15882607	C,T	4	T|C	.	.	.	.	.	.
+2	15882615	A,G	4	G|A	5	G|A	4	A|G	4	A|G
+2	15882618	G,C	4	C|G	5	C|G	4	G|C	4	G|C
+2	15882712	C,T	.	.	5	T|C	.	.	4	C|T
+2	15882736	T,G	.	.	5	G|T	.	.	4	T|G
+2	15882770	G,A	.	.	5	A|G	.	.	4	G|A
+2	15882812	C,A	.	.	.	.	.	.	4	A|C
+2	15882822	G,A	7	A|G	5	G|A	4	A|G	.	.
+2	15883029	T,C	.	.	5	C|T	4	T|C	4	T|C
+2	15883059	C,G	7	C|G	5	G|C	4	C|G	4	C|G
+2	15883065	C,T	.	.	5	T|C	4	C|T	4	C|T
+2	15883070	G,C	7	G|C	.	.	.	.	.	.
+2	15883071	T,C	7	T|C	5	C|T	4	T|C	4	T|C
+2	15883083	G,A	.	.	5	A|G	4	G|A	4	G|A
+2	15883431	A,T	7	T|A	5	A|T	.	.	.	.
+2	15883529	C,T	.	.	5	T|C	.	.	.	.
+2	15883674	G,C	.	.	5	C|G	.	.	.	.
 ```
 
 **VCF to HAPLOTYPE file conversion can be done using [`VCF-Simplify`](https://github.com/everestial/VCF-Simplify).**
@@ -413,13 +470,6 @@ The next step is to infer longer haplotype from each sample. For example, we can
   - We can now use application [`phaseStitcher`](https://github.com/everestial/pHASE-Stitcher) to extend haplotype blocks in F1 hybrids where RBphase data from mom & dad, if not from maternal & paternal background are available.
 
 Check out the tutorials for those two application.
+<br>
 
-**Happy Phasing !**
-
-
-
-
-
-
-
-
+## Happy Phasing !
