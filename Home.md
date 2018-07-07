@@ -385,9 +385,7 @@ CHROM    POS    REF    ALT    ms01e:PI    ms01e:PG    ms01e:PG_al
 ```
 <br>
 
-If we take multiple samples into account we can create a large haplotype block as:
-  - I have remove the sample:PG to reduce file size.
-  - And merged REF and ALT alleles under all-alleles where the first base is REF.
+**If we take multiple samples into account we can create a large haplotype block as:**
 
 ```
 CHROM	POS	all-alleles	ms01e:PI	ms01e:PG_al	ms02g:PI	ms02g:PG_al	ms03g:PI	ms03g:PG_al	ms04h:PI	ms04h:PG_al
@@ -415,7 +413,13 @@ CHROM	POS	all-alleles	ms01e:PI	ms01e:PG_al	ms02g:PI	ms02g:PG_al	ms03g:PI	ms03g:P
 2	14691164	A,T	5	A|T	.	.	.	.	.	.
 ```
 
-Example 02 (with better coverage between samples):
+*Note
+  - I have remove the sample:PG to reduce file size.
+  - And merged REF and ALT alleles under all-alleles where the first base is REF.
+
+<br>
+
+**Example 02 (with better coverage between samples):**
 ```
 CHROM	POS	all-alleles	ms01e:PI	ms01e:PG_al	ms02g:PI	ms02g:PG_al	ms03g:PI	ms03g:PG_al	ms04h:PI	ms04h:PG_al
 2	15881550	C,T	.	.	.	.	.	.	9	T|C
