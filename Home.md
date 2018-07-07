@@ -5,6 +5,7 @@
   - This short haplotype blocks are then used together to produce long haplotypes and/or possibly genome wide haplotypes for a sample of interest by looking into LD patterns across other samples.
  
 **Requires:** Sample BAM, and VCF file in gzipped format along with it's tabix index file.
+***
 
 <br>
 <br>
@@ -129,12 +130,14 @@ The End :)  :)
 </pre>
 
 <br>
+<br>
 
 **Run haplotype phasing for a single sample with multiple BAMs:**  
-*Note: Sometimes you may have multiple bams for one single sample, eg. from different sequencing run, or BAM from both genome and RNAseq reads. In that case multiple BAMs can be provided together as comma separated file.
+
+    Sometimes you may have multiple bams for the same single sample, eg. from different sequencing run, methods (like Illumina and PacBio), or BAM from both genome and RNAseq reads. In that case multiple BAMs can be provided together as comma separated file. **BAM from two different samples should not be used.**
 
 <pre>
-$ python phaser.py --bam Example/ms01e.test02.bam,Example/ms01e.test.bam --vcf Example/test.vcf.gz --sample ms01e --o Example/ms01e_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 
+$ python phaser.py --bam Example/ms01e.test02.bam,Example/ms01e.test.bam --vcf Example/test.vcf.gz --sample ms01e --o Example/ms01e_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0
 
 ##################################################
               Welcome to phASER v1.0.1
@@ -142,6 +145,7 @@ $ python phaser.py --bam Example/ms01e.test02.bam,Example/ms01e.test.bam --vcf E
   Updated by: Bishwa K. Giri (bkgiri@uncg.edu)
 ##################################################
 
+Running phaseRB in single sample mode.
 #1. Loading heterozygous variants into intervals...
 Running phaserRB in single sample mode.
 
@@ -152,8 +156,7 @@ Processing sample named ms01e
     Memory efficient mode is deactivated.
     If RAM is limited the process in memory efficient mode using the flag &quot;--process_slow&quot;.
      creating variant mapping table...
-          4 heterozygous sites being used for phasing (0 filtered, 0 indels excluded, 4 unphased)
-
+          43 heterozygous sites being used for phasing (0 filtered, 2 indels excluded, 45 unphased)
 
 #2. Retrieving reads that overlap heterozygous sites...
      file: Example/ms01e.test02.bam
@@ -162,24 +165,24 @@ Processing sample named ms01e
                completed chromosome 3...
                completed chromosome 2...
           processing mapped reads...
-          using alignment score cutoff of 191
-          retrieved 200 reads
+          using alignment score cutoff of 161
+          retrieved 2369 reads
      file: Example/ms01e.test.bam
           minimum mapq: 40
           mapping reads to variants...
                completed chromosome 3...
                completed chromosome 2...
           processing mapped reads...
-          using alignment score cutoff of 191
-          retrieved 200 reads
+          using alignment score cutoff of 161
+          retrieved 2369 reads
 #3. Identifying connected variants...
      calculating sequencing noise level...
-     sequencing noise level estimated at 0.000000
+     sequencing noise level estimated at 0.000211
      creating read sets...
      generating read connectivity map...
      testing variant connections versus noise...
      0 variant connections dropped because of conflicting configurations (threshold = 0.010000)
-     3 variants covered by at least 1 read
+     43 variants covered by at least 1 read
 #4. Identifying haplotype blocks...
 #5. Phasing blocks...
 #6. Outputting haplotypes...
@@ -187,11 +190,11 @@ Processing sample named ms01e
      GT field is not being updated with phASER genome wide phase. This can be changed using the --gw_phase_vcf argument.
      Compressing and tabix indexing output VCF...
 
-     COMPLETED using 400 reads in 0 seconds using 1 threads
-     PHASED  2 of 4 all variants (= 0.500000) with at least one other variant
-     GENOME WIDE PHASED  0 of 4 unphased variants (= 0.000000)
-     GENOME WIDE PHASE CORRECTED  0 of 4 variants (= 0.000000)
-     Global maximum memory usage: 53.58 (mb)
+     COMPLETED using 4738 reads in 0 seconds using 1 threads
+     PHASED  40 of 43 all variants (= 0.930233) with at least one other variant
+     GENOME WIDE PHASED  0 of 45 unphased variants (= 0.000000)
+     GENOME WIDE PHASE CORRECTED  0 of 43 variants (= 0.000000)
+     Global maximum memory usage: 56.62 (mb)
 
 COMPLETED ReadBackPhasing of sample named ms01e in 00:00:00 minutes.
 
@@ -201,7 +204,7 @@ The End :)  :)
 <br>
 
 **Running haplotype phasing in memory efficient mode:**  
-If there are numerous scaffolds (or chromosomes) or if your don't have as much memory to load all the aligned BAM reads onto memory, you may process phaser in a memory efficient mode. **Actually, if RAM is limited running on memory efficient mode is way faster than not, where input BAM file >= 1/2 RAM memory.**
+    If there are numerous scaffolds (or chromosomes) or if your don't have as much memory to load all the aligned BAM reads onto memory, you may process phaser in a memory efficient mode. **Actually, if RAM is limited running on memory efficient mode is way faster than not, where input BAM file >= 1/2 RAM memory.**
 
 <pre>$ python phaser.py --bam Example/ms01e.test.bam --vcf Example/test.f1Only.vcf.gz --sample ms01e --o Example/ms01e_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 --process_slow 1
 
