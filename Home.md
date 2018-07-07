@@ -366,9 +366,9 @@ All, the above RBphasing method produces RBphased VCF. The `PG` denotes the phas
   - You can see that in the above single sample VCF we have 3 different phased haplotype blocks i.e 2,3 and 5. 
   - Block-2 covers the variant at position 14690003, 14690020, 14690081.
   - Heterogenous and hybrid genome will have longer RBphased blocks.
+<br>
 
 **The above RBphased haplotype can be converted into HAPLOTYPE file as:**
-  - sample:PG_al represent the IUPAC base representation of the genotype.
 
 ```
 CHROM    POS    REF    ALT    ms01e:PI    ms01e:PG    ms01e:PG_al
@@ -383,6 +383,10 @@ CHROM    POS    REF    ALT    ms01e:PI    ms01e:PG    ms01e:PG_al
 2	14691152	T	A	5	0|1	T|A
 2	14691164	A	T	5	0|1	A|T
 ```
+*Note:
+  - **sample:PG_al** represent the IUPAC base representation of the genotype.
+
+
 <br>
 
 **If we take multiple samples into account we can create a large haplotype block as:**
