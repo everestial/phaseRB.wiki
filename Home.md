@@ -1,4 +1,13 @@
-Welcome to the phaseRB wiki!
+**Welcome to the phaseRB wiki!**
+
+**`phaseRB` is a python application to phase haplotype blocks using ReadBackPhasing method.** This tools forms the first part of the `phaseIT` pipeline.
+  - This tool doesn't run full genome wide haplotype, but it actually produces short to medium sized haplotype blocks for a given sample. The short haplotype are produced for several samples - for example mom,dad and child; or several samples from one population or species, etc.
+  - This short haplotype blocks are then used together to produce long haplotypes and/or possibly genome wide haplotypes for a sample of interest by looking into LD patterns across other samples.
+ 
+**Requires:** Sample BAM, and VCF file in gzipped format along with it's tabix index file.
+
+<br>
+<br>
 
 ## Step 01: Compile `phaseRB`
 Before `phaseRB` can be run the read variant mapper module must be compiled. This requires [Cython](http://cython.org) and can be performed with the following command: "python2.7 setup.py build_ext --inplace". **NOTE** Cython requires the package python-devel to be installed. This can be installed using a package manager using e.g. "yum install python-devel.x86_64".
@@ -13,14 +22,45 @@ Before `phaseRB` can be run the read variant mapper module must be compiled. Thi
   - `read_variant_map.c`
   - `read_variant_map.so` 
   - and folder named `build` with file `read_variant_map.o`
+<br>
+<br>
+
+## Step 02: Prepare required files
+phaseRB requires a sample with both BAM and VCF file. 
+  - A single sample can have a single BAM or multiple BAM files; and BAMs can also be a mix of genomic and RNAseq reads. 
+  - VCF file can be a single sample VCF or multisample VCF, but only one VCF input is allowed. And, there should be a matching sample name between BAM and VCF.
+
+The name of the sample in a BAM file can be found out by mining the BAM header that has **`SM`** tag; for eg:
+<pre>
+$ samtools view -H Example/ms01e.test.bam | grep &apos;@RG&apos;
+<font color="#EF2929"><b>@RG</b></font>	ID:TTAGGC	LB:F1_hybrid	PL:Illumina	SM:ms01e	PU:C4AM3ACXX
+</pre>
 
 <br>
 
-## Step 02: Run ReadBackPhasing
-Now, we can run readbackphasing for any individual using the BAM and VCF file for that individual. We may follow one or more of the given methods below.
+Also, gzip the VCF file:
+<pre>
+$ bgzip -f Example/test.vcf
+$ tabix -f Example/test.vcf.gz
+</pre>
 
-**Run haplotype phasing for a single sample:**
-<pre>$ python phaser.py --bam Example/ms01e.test.bam --vcf Example/test.vcf.gz --sample ms01e --o Example/ms01e_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 
+Now, the VCF file should be ready for RBphasing.
+
+<br>
+<br>
+
+## Step 02: Run ReadBackPhasing
+Now, we can run readbackphasing for any individual using the BAM and VCF file. You follow one or more of the given methods below.
+
+<pre>
+*Note: 
+  - phaseRB comes with lots of optional flags, because the code was borrowed from `phaser` and was optimized for RBphasing, memory usage and multisample. I am not going into too much technical details, but for RBphasing purpose we are just going to use following flags: `mapq, --baseq, --paired_end, --id_separator, --pass_only`
+`mapq` and `baseq` may be ignored or kept at minimal if your BAM has already been pre-filtered.
+  - We are also ignoring `--gw_phase_vcf` and other flags associated with it because we are not interested in phasing `GT` at the moment, rather we only want short/medium size phased blocks which are kept separate using a unique index value. When **`phaseRB`** creates a phased VCF output the **`FORMAT`** field tag **`PG`** represent the phased genotype state and **`PI`** represents the unique index of that block.
+</pre>
+
+**Run RBphasing for a single sample:**
+<pre>$ python phaser.py --bam Example/ms01e.test.bam --vcf Example/test.vcf.gz --sample ms01e --o Example/ms01e_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0
 
 ##################################################
               Welcome to phASER v1.0.1
@@ -28,6 +68,7 @@ Now, we can run readbackphasing for any individual using the BAM and VCF file fo
   Updated by: Bishwa K. Giri (bkgiri@uncg.edu)
 ##################################################
 
+Running phaseRB in single sample mode.
 #1. Loading heterozygous variants into intervals...
 Running phaserRB in single sample mode.
 
@@ -38,8 +79,7 @@ Processing sample named ms01e
     Memory efficient mode is deactivated.
     If RAM is limited the process in memory efficient mode using the flag &quot;--process_slow&quot;.
      creating variant mapping table...
-          4 heterozygous sites being used for phasing (0 filtered, 0 indels excluded, 4 unphased)
-
+          43 heterozygous sites being used for phasing (0 filtered, 2 indels excluded, 45 unphased)
 
 #2. Retrieving reads that overlap heterozygous sites...
      file: Example/ms01e.test.bam
@@ -48,16 +88,16 @@ Processing sample named ms01e
                completed chromosome 3...
                completed chromosome 2...
           processing mapped reads...
-          using alignment score cutoff of 191
-          retrieved 200 reads
+          using alignment score cutoff of 161
+          retrieved 2369 reads
 #3. Identifying connected variants...
      calculating sequencing noise level...
-     sequencing noise level estimated at 0.000000
+     sequencing noise level estimated at 0.000211
      creating read sets...
      generating read connectivity map...
      testing variant connections versus noise...
      0 variant connections dropped because of conflicting configurations (threshold = 0.010000)
-     3 variants covered by at least 1 read
+     43 variants covered by at least 1 read
 #4. Identifying haplotype blocks...
 #5. Phasing blocks...
 #6. Outputting haplotypes...
@@ -65,11 +105,11 @@ Processing sample named ms01e
      GT field is not being updated with phASER genome wide phase. This can be changed using the --gw_phase_vcf argument.
      Compressing and tabix indexing output VCF...
 
-     COMPLETED using 200 reads in 0 seconds using 1 threads
-     PHASED  2 of 4 all variants (= 0.500000) with at least one other variant
-     GENOME WIDE PHASED  0 of 4 unphased variants (= 0.000000)
-     GENOME WIDE PHASE CORRECTED  0 of 4 variants (= 0.000000)
-     Global maximum memory usage: 53.55 (mb)
+     COMPLETED using 2369 reads in 0 seconds using 1 threads
+     PHASED  40 of 43 all variants (= 0.930233) with at least one other variant
+     GENOME WIDE PHASED  0 of 45 unphased variants (= 0.000000)
+     GENOME WIDE PHASE CORRECTED  0 of 43 variants (= 0.000000)
+     Global maximum memory usage: 55.34 (mb)
 
 COMPLETED ReadBackPhasing of sample named ms01e in 00:00:00 minutes.
 
@@ -78,7 +118,7 @@ The End :)  :)
 
 <br>
 
-**To include indels**
+**To include indels in RBphasing**
 <pre>$ python phaser.py --bam Example/ms01e.test.bam --vcf Example/test.vcf.gz --sample ms01e --o Example/ms01e_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 --include_indels 1
 </pre>
 
@@ -91,10 +131,10 @@ The End :)  :)
 <br>
 
 **Run haplotype phasing for a single sample with multiple BAMs:**  
-*Note: you can supply multiple bam for one single sample, but not multiple VCF.  
-If you have multiple BAM files from the same genome (or individual) it may be provided together as comma separated file. The BAM files from genomic and RNAseq reads may be provided together.
+*Note: Sometimes you may have multiple bams for one single sample, eg. from different sequencing run, or BAM from both genome and RNAseq reads. In that case multiple BAMs can be provided together as comma separated file.
 
-<pre>$ python phaser.py --bam Example/ms01e.test02.bam,Example/ms01e.test.bam --vcf Example/test.vcf.gz --sample ms01e --o Example/ms01e_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 
+<pre>
+$ python phaser.py --bam Example/ms01e.test02.bam,Example/ms01e.test.bam --vcf Example/test.vcf.gz --sample ms01e --o Example/ms01e_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 
 
 ##################################################
               Welcome to phASER v1.0.1
