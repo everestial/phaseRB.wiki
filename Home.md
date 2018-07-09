@@ -1,14 +1,15 @@
 **Welcome to the phaseRB wiki!**
 
 **`phaseRB` is a python application to phase haplotype blocks using ReadBackPhasing method.** This tools forms the first part of the `phaseIT` pipeline.
-  - This tool doesn't run full genome wide haplotype, but it actually produces short to medium sized haplotype blocks for a given sample. The short haplotype are produced for several samples - for example mom,dad and child; or several samples from one population or species, etc.
-  - This short haplotype blocks are then used together to produce long haplotypes and/or possibly genome wide haplotypes for a sample of interest by looking into LD patterns across other samples.
+  - This tool is a part of genome wide haplotype phasing, but doesn't run full genome wide haplotype at this step. But it actually produces short to medium sized haplotype blocks for a given sample. When short haplotype blocks are produced for several samples,for example: mom,dad and child (trio based), or several samples from one population or species (population based), this short haplotype blocks are then used together to produce long haplotypes and/or possibly genome wide haplotypes for a sample of interest by looking into LD patterns across other samples.
  
 **Requires:** Sample BAM, and VCF file in gzipped format along with it's tabix index file.
 ***
 
 <br>
 <br>
+
+# ReadBackPhasing (method:A) - using [phaseRB](https://github.com/everestial/phaseRB)
 
 ## Step 01: Compile `phaseRB`
 Before `phaseRB` can be run the read variant mapper module must be compiled. This requires [Cython](http://cython.org) and can be performed with the following command: "python2.7 setup.py build_ext --inplace". **NOTE** Cython requires the package python-devel to be installed. This can be installed using a package manager using e.g. "yum install python-devel.x86_64".
@@ -19,7 +20,7 @@ Before `phaseRB` can be run the read variant mapper module must be compiled. Thi
 > cd ../../
 </pre>
 
-**This will run the phaseRB through Cython compiler and creates 3 different files: **
+**This will run the phaseRB through Cython compiler and creates 3 different files:**
   - `read_variant_map.c`
   - `read_variant_map.so` 
   - and folder named `build` with file `read_variant_map.o`
@@ -31,7 +32,8 @@ phaseRB requires a sample with both BAM and VCF file.
   - A single sample can have a single BAM or multiple BAM files; and BAMs can also be a mix of genomic and RNAseq reads. 
   - VCF file can be a single sample VCF or multisample VCF, but only one VCF input is allowed. And, there should be a matching sample name between BAM and VCF.
 
-The name of the sample in a BAM file can be found out by mining the BAM header that has **`SM`** tag; for eg:
+**Find the name in the BAM file (Optional):**  
+By mining the BAM header that has `SM` tag.
 <pre>
 $ samtools view -H Example/ms01e.test.bam | grep &apos;@RG&apos;
 <font color="#EF2929"><b>@RG</b></font>	ID:TTAGGC	LB:F1_hybrid	PL:Illumina	SM:ms01e	PU:C4AM3ACXX
@@ -39,7 +41,7 @@ $ samtools view -H Example/ms01e.test.bam | grep &apos;@RG&apos;
 
 <br>
 
-Also, gzip the VCF file:
+**Gzip the VCF file (Optional):**
 <pre>
 $ bgzip -f Example/test.vcf
 $ tabix -f Example/test.vcf.gz
@@ -53,11 +55,11 @@ Now, the VCF file should be ready for RBphasing.
 ## Step 03: Run ReadBackPhasing
 
 *Note: 
-  - phaseRB comes with lots of optional flags, because the code was borrowed from `phaser` and was optimized for RBphasing, memory usage and multisample. I am not going into too much technical details, but for RBphasing purpose we are just going to use following flags: `mapq, --baseq, --paired_end, --id_separator, --pass_only`. 
+  - **phaseRB** comes with lots of optional flags, because the code was borrowed from `phaser` and was optimized for RBphasing, memory usage and multisample. I am not going into too much technical details, but for RBphasing purpose we are just going to use following flags: `mapq, --baseq, --paired_end, --id_separator, --pass_only`. 
   - Also, `mapq` and `baseq` may be ignored or kept at minimal if your BAM has already been pre-filtered.
-  - We are also ignoring `--gw_phase_vcf` and other flags associated with it because we are not interested in phasing `GT` at the moment, rather we only want short/medium size phased blocks which are kept separate using a unique index value. When **`phaseRB`** creates a phased VCF output the **`FORMAT`** field tag **`PG`** represent the phased genotype state and **`PI`** represents the unique index of that block.
+  - We are also ignoring `--gw_phase_vcf` and other flags associated with it because we are not interested in phasing `GT` at the moment, rather we only want short/medium size phased blocks which are kept separate using a unique index value. When **`phaseRB`** creates a phased VCF output the **`FORMAT`** field tag **`PG`** represents the phased genotype state and **`PI`** represents the unique index of that block.
 
-Now, we can run readbackphasing for any individual using the BAM and VCF file. You may follow one or more of the given methods below.
+Now, we can run readbackphasing for any individual using the BAM and VCF file. You may follow one or more of the given methods below and use the Example file that comes with [**`phaseRB/Examples`**](https://github.com/everestial/phaseRB/tree/master/Example) to see how **phaserRB** works.
 
 
 ### Single sample mode:
@@ -136,7 +138,7 @@ The End :)  :)
 
 ### Single sample with multiple BAMs mode:
 
-Sometimes you may have multiple bams for the same single sample, eg. from different sequencing run, methods (like Illumina and PacBio), or BAM from both genome and RNAseq reads. In that case multiple BAMs can be provided together as comma separated file. **BAM from two different samples should not be used.**
+Sometimes you may have multiple bams for the same single sample, eg. from different sequencing runs, methods (like Illumina and PacBio), or BAM from both genome and RNAseq reads. In that case multiple BAMs can be provided together as comma separated file. **BAM from two different samples should not be used.**
 
 <pre>
 $ python phaser.py --bam Example/ms01e.test02.bam,Example/ms01e.test.bam --vcf Example/test.vcf.gz --sample ms01e --o Example/ms01e_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0
@@ -210,7 +212,7 @@ The End :)  :)
 
   - Requires flag `--process_slow 1`.
 
-If there are numerous scaffolds (or chromosomes) or if your don't have as much memory to load all the aligned BAM reads onto memory, you may process phaser in a memory efficient mode using the flag `--process_slow 1`. This allows you to process BAM for each chromosome separately by putting it on a queue. **Actually, if RAM is limited, running memory efficient mode is way faster than not, where input BAM file >= 1/2 RAM memory.**
+If there are numerous scaffolds (or chromosomes) or if your don't have as much memory to load all the aligned BAM reads onto memory, you may process phaser in a memory efficient mode using the flag `--process_slow 1`. This allows you to process BAM for each chromosome separately by putting it on a queue. **Actually, if RAM is limited, running memory efficient mode is way faster than not, where input BAM file >= 1/2 available RAM memory.**
 
 <pre>
 $ python phaser.py --bam Example/ms01e.test.bam --vcf Example/test.f1Only.vcf.gz --sample ms01e --o Example/ms01e_PhaseRB/ms01e --mapq 40 --baseq 10 --paired_end 1 --id_separator - --pass_only 0 --process_slow 1
@@ -342,7 +344,7 @@ python phaser.py --multi_bam Example/#.test.bam --vcf Example/test.f1Only.vcf.gz
 <br>
 
 ## Expected Output: 
-All, the above RBphasing method produces RBphased VCF. The `PG` denotes the phased genotype and `PI` denotes the unique block index that phased genotype belongs to. 
+All, the above RBphasing method produces RBphased VCF for the sample of interest. The `PG` denotes the phased genotype and `PI` denotes the unique block index that phased genotype belongs to. 
 
 **A small snippet of single sample RBphased VCF:**
 ```
@@ -362,14 +364,22 @@ All, the above RBphasing method produces RBphased VCF. The `PG` denotes the phas
 <br>
 
 **Interpreting the RBphase blocks:**
-  - Use PI (phase index) and PG (phase genotype) field values from FORMAT field.
+  - The meaningful results are SAMPLE level PI (phase index) and PG (phase genotype) field values from FORMAT field.
   - You can see that in the above single sample VCF we have 3 different phased haplotype blocks i.e 2,3 and 5. 
-  - Block-2 covers the variant at position 14690003, 14690020, 14690081.
-  - Heterogenous and hybrid genome will have longer RBphased blocks.
+  - Block-2 covers the variant at position 14690003, 14690020, 14690081 and same for other two blocks
+  - So, the heterogenous and hybrid genome will have longer RBphased blocks due to higher heterozygous genotype.
 <br>
 
-**The above RBphased haplotype can be converted into HAPLOTYPE file as:**
+**Quality Checks:** [phaseRB](https://github.com/everestial/phaseRB) also produces other text outputs. Those file won't be used downstream but can be used to check the quality of ReadBackPhasing. This quality checks can be mainly done by comparing the output of **`sample/s`.haplotypes.txt** or **HAPLOTYPE file** with the visual alignment of the BAM reads on [IGB](http://bioviz.org/), [IGV](https://software.broadinstitute.org/software/igv/) or other platforms of your choice.
 
+**This is where the role of phaseRB ends.** The next step is to join the haplotype blocks in proper configuration. This job is now handled by **`phaseExtender`** and **`phaseStitcher`**. But, before we proceed even further we will convert the VCF file/s to HAPLOTYPE file/s.
+<br>
+<br>
+
+## Preparation of HAPLOTYPE file
+**Before we do further haplotype phase extension we convert VCF information into HAPLOTYPE file.** This is done so only relevant information are loaded into haplotype phasing. Also, it is visually appealing to view only required information.
+
+**The above RBphased haplotype can be converted into HAPLOTYPE file as:**
 ```
 CHROM    POS    REF    ALT    ms01e:PI    ms01e:PG    ms01e:PG_al
 2	14690003	A	G	2	1|0	G|A
@@ -383,13 +393,11 @@ CHROM    POS    REF    ALT    ms01e:PI    ms01e:PG    ms01e:PG_al
 2	14691152	T	A	5	0|1	T|A
 2	14691164	A	T	5	0|1	A|T
 ```
-*Note:
-  - **sample:PG_al** represent the IUPAC base representation of the genotype.
-
+*Note: **sample:PG_al** represent the IUPAC base representation of the genotype.
 
 <br>
 
-**If we take multiple samples into account we can create a large haplotype block as:**
+**If The VCF was a multisample VCF, we could create a large haplotype block as:**
 
 ```
 CHROM	POS	all-alleles	ms01e:PI	ms01e:PG_al	ms02g:PI	ms02g:PG_al	ms03g:PI	ms03g:PG_al	ms04h:PI	ms04h:PG_al
@@ -417,13 +425,40 @@ CHROM	POS	all-alleles	ms01e:PI	ms01e:PG_al	ms02g:PI	ms02g:PG_al	ms03g:PI	ms03g:P
 2	14691164	A,T	5	A|T	.	.	.	.	.	.
 ```
 
-*Note
-  - I have remove the sample:PG to reduce file size.
-  - And merged REF and ALT alleles under all-alleles where the first base is REF.
+**Note:**
+  - I have removed the sample:PG to reduce file size.
+  - And also merged REF and ALT alleles under **"all-alleles"** where the first base is REF.
 
 <br>
 
-**Example 02 (with better coverage between samples):**
+**This VCF to HAPLOTYPE file conversion can be done using [`VCF-Simplify`](https://github.com/everestial/VCF-Simplify).**
+
+**Here, I am using the longer VCF that has better coverage between samples:**
+<pre>
+$ python3 ~/PycharmProjects/VCF-Simplify/VCF-Simplify.py SimplifyVCF -toType haplotype -inVCF Example/allsample.phased.merged.vcf -out Example/allsample.phased.haplotype.txt
+
+Checking required modules
+
+VCF-Simplify: A tool to convert VCF to TABLE and/or HAPLOTYPE file and vice-versa.
+
+Task assignment : &quot;SimplifyVCF&quot;
+  - Sub Task : Convert VCF To HAPLOTYPE
+Creating Haplotype file from VCF file
+Reading the input vcf file Example/allsample.phased.merged.vcf
+4 samples found
+
+Skipping the header.
+
+Reading lines in input VCF file.
+contig 2 is being processed
+
+contig 3 is being processed
+
+elapsed time:  0.04906320571899414
+</pre>
+<br>
+
+**Output:**
 ```
 CHROM	POS	all-alleles	ms01e:PI	ms01e:PG_al	ms02g:PI	ms02g:PG_al	ms03g:PI	ms03g:PG_al	ms04h:PI	ms04h:PG_al
 2	15881550	C,T	.	.	.	.	.	.	9	T|C
@@ -464,7 +499,12 @@ CHROM	POS	all-alleles	ms01e:PI	ms01e:PG_al	ms02g:PI	ms02g:PG_al	ms03g:PI	ms03g:P
 2	15883674	G,C	.	.	5	C|G	.	.	.	.
 ```
 
-**VCF to HAPLOTYPE file conversion can be done using [`VCF-Simplify`](https://github.com/everestial/VCF-Simplify).**
+***
+**Important Note:** You can see above that RBphasing ignores all the homozygous sites (both homRef and homVar). 
+  - These homozygous sites, especially if they are HomVar may be very useful while doing population genomics analyses.
+  - Also, it is more beneficial to keep any homozygous genotype (homRef or homVar) rather than treating it as missing. 
+  - So, You may introduce and also add the homozygous genotypes and the phase symbol (i.e **"|"**) using this small python parser [UpdateHomVar](https://github.com/everestial/SmallTools/tree/master/UpdateHomVar). But, **this only works in a per-sample mode**; so we will need to parse each single sample VCFs individually and merge them later on to create multisample VCF. 
+***
 
 <br>
 <br>
@@ -472,12 +512,14 @@ CHROM	POS	all-alleles	ms01e:PI	ms01e:PG_al	ms02g:PI	ms02g:PG_al	ms03g:PI	ms03g:P
 ## Next Step
 ## Genome Wide Haplotype phasing: 
 
-The next step is to infer longer haplotype from each sample. For example, we can join blocks 2 and 3 in sample ms01e by calculating the LD (linkage disequilibrium) between blocks observed in other sample. 
-
+The next step is to infer longer haplotype from each sample. For example, we can join blocks 2 and 3 and similarly other blocks in sample ms01e by calculating the LD (linkage disequilibrium) between blocks observed in other samples. The problem is more defined in this [stackoverflow question](https://codereview.stackexchange.com/questions/186396/solve-the-phase-state-between-two-haplotype-blocks-using-markov-transition-proba), however with a different dataset. The earlier version of the algorithm is also there which has changed to some degree. 
   - We can now use application [`phaseExtender`](https://github.com/everestial/phase-Extender) to extend the haplotype blocks in population of samples.
-  - We can now use application [`phaseStitcher`](https://github.com/everestial/pHASE-Stitcher) to extend haplotype blocks in F1 hybrids where RBphase data from mom & dad, if not from maternal & paternal background are available.
+  - We can now use application [`phaseStitcher`](https://github.com/everestial/pHASE-Stitcher) to extend haplotype blocks in F1 hybrids where RBphase data from child, mom & dad, if not from F1, maternal & paternal background are available.
 
-Check out the tutorials for those two application.
+To proceed check out the tutorials for those two application !
+
+**PS:** All this RBphasing can also be done using [method-B](https://github.com/everestial/phaseRB/wiki/ReadBackPhasing-Method-B-using-HapCut2) that utilizes [HapCut2](https://github.com/vibansal/HapCUT2).
+
 <br>
 
 ## Happy Phasing !
