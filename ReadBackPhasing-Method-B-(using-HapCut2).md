@@ -135,8 +135,11 @@ BLOCK: offset: 14 len: 3 phased: 3 SPAN: 78 fragments 1
 ```
 <br>
 If you look at the phased blocks from phaseRB and HapCut2, you can see that they are producing the same results. These consistency is also maintained across other blocks and other sample. There might be some changes due to mapQ and baseq parameter, which may cause the length of phased block to be different between this two methods, but it is unlikely that the haplotype will be switched (except in very rare instances).
+
 <br>
-**Pros of HapCut2:**
+<br>
+
+**Pros of HapCut2:**  
   - **C** language implementation, so it is faster.
   - Provides quality scores for RBphased genotypes.
 
@@ -161,9 +164,9 @@ So, there is a need for extra python parser to convert this haplotype block data
 <br>
 
 ## Next Step
-## Genome Wide Haplotype phasing: 
+### Genome Wide Haplotype phasing: 
 
-The next step is to infer longer haplotype from each sample. For example, we can join blocks 2 and 3 and similarly other blocks in sample ms01e by calculating the LD (linkage disequilibrium) between blocks observed in other samples. The problem is more defined in this [stackoverflow question](https://codereview.stackexchange.com/questions/186396/solve-the-phase-state-between-two-haplotype-blocks-using-markov-transition-proba), however with a different dataset. The earlier version of the algorithm is also there which has changed to some degree. 
+The next step is to infer longer haplotype from each sample. For example, we can join blocks 1 and 2 and similarly other blocks in sample ms01e by calculating the LD (linkage disequilibrium) between blocks observed in other samples. The problem is more defined in this [stackoverflow question](https://codereview.stackexchange.com/questions/186396/solve-the-phase-state-between-two-haplotype-blocks-using-markov-transition-proba), however with a different dataset. The earlier version of the algorithm is also there which has changed to some degree. 
   - We can now use application [`phaseExtender`](https://github.com/everestial/phase-Extender) to extend the haplotype blocks in population of samples.
   - We can now use application [`phaseStitcher`](https://github.com/everestial/pHASE-Stitcher) to extend haplotype blocks in F1 hybrids where RBphase data from child, mom & dad, if not from F1, maternal & paternal background are available.
 
