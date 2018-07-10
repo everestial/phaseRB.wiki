@@ -104,7 +104,7 @@ Check file [ms01e.vcf](https://github.com/everestial/phaseRB/blob/master/Example
 ```
 <br>
 
-**Phased VCF to HAPLOTYPE converted file**
+**Phased VCF to HAPLOTYPE converted file**  
 Check file [ms01e.phased.haplotype](https://github.com/everestial/phaseRB/blob/master/Example/ms01e_PhaseRB/ms01e.phased.haplotype)
 ```
 CHROM	POS	all-alleles	ms01e:PI	ms01e:PG_al
@@ -118,7 +118,7 @@ CHROM	POS	all-alleles	ms01e:PI	ms01e:PG_al
 ```
 <br>
 
-### Small snippet of HapCut2 phased variants
+### Small snippet of HapCut2 phased variants  
 Check file [ms01e.HapCut2.phased](https://github.com/everestial/phaseRB/blob/master/Example/ms01e_PhaseRB/ms01e.HapCut2.phased) 
 ```
 BLOCK: offset: 1 len: 7 phased: 4 SPAN: 174 fragments 125
