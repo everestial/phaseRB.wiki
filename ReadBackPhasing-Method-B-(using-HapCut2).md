@@ -50,21 +50,13 @@ Now, the VCF file should be ready for RBphasing.
 ## Step 03: Run ReadBackPhasing
 
 *Note: 
-  - **HapCut2** comes with lots of optional flags. Here we will do a simple readbackphasing using the example files. Other flags may be raised as well but look into the documentation presented in HapCut2.
-
-##################
-because the code was borrowed from `phaser` and was optimized for RBphasing, memory usage and multisample. I am not going into too much technical details, but for RBphasing purpose we are just going to use following flags: `mapq, --baseq, --paired_end, --id_separator, --pass_only`. 
-  - Also, `mapq` and `baseq` may be ignored or kept at minimal if your BAM has already been pre-filtered.
-  - We are also ignoring `--gw_phase_vcf` and other flags associated with it because we are not interested in phasing `GT` at the moment, rather we only want short/medium size phased blocks which are kept separate using a unique index value. When **`phaseRB`** creates a phased VCF output the **`FORMAT`** field tag **`PG`** represents the phased genotype state and **`PI`** represents the unique index of that block.
-############################
+  - **HapCut2** comes with several optional flags. But, here we will do a simple readbackphasing using the example files. Other flags may be raised as well but look into the documentation presented in HapCut2.
 
 Now, we can run readbackphasing for any individual using the BAM and VCF file. You may follow one or more of the given methods below and use the Example file that comes with [**`phaseRB/Examples`**](https://github.com/everestial/phaseRB/tree/master/Example) to see how **HapCut2** works.
 
-
-### Extract Hairs:
-<br>
-
-<pre>$ ~/HapCUT2-2018/build/extractHAIRS --bam Example/ms01e.test.bam --vcf Example/ms01e.only.vcf --out Example/HapCutOutput/ms01eFragments
+### Extract Hairs (extract haplotype informative reads):
+<pre>
+$ ~/HapCUT2-2018/build/extractHAIRS --bam Example/ms01e.test.bam --vcf Example/ms01e.only.vcf --out Example/HapCutOutput/ms01eFragments
 
 Extracting haplotype informative reads from bamfiles Example/ms01e.test.bam minQV 13 minMQ 20 maxIS 1000 
 
@@ -78,7 +70,6 @@ final cleanup of fragment list: 94 current chrom 3 22679991 prev 1
 </pre>
 
 ### Make RBphased Haplotype Blocks:
-
 <pre>
 $ ~/HapCUT2-2018/build/HAPCUT2 --fragments Example/HapCutOutput/ms01eFragments --vcf Example/ms01e.only.vcf --output Example/HapCutOutput/ms01e.hapcut.phased
 
@@ -96,11 +87,10 @@ Number of non-trivial connected components 5 max-Degree 172 connected variants 3
 [2018:07:09 17:39:53] processed fragment file and variant file: fragments 452 variants 118
 [2018:07:09 17:39:53] OUTPUTTING PRUNED HAPLOTYPE ASSEMBLY TO FILE Example/HapCutOutput/ms01e.hapcut.phased
 </pre>
-
+<br>
 
 ## Comparing output of RBphasedHaplotypes (between phaseRB and HapCut2)
-
-### A small snippet of phaseRB phased VCF:  
+### A small snippet of phased VCF from **phaseRB**:  
 Check file [ms01e.vcf](https://github.com/everestial/phaseRB/blob/master/Example/ms01e_PhaseRB/ms01e.vcf). 
 ```
 #CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	ms01e
@@ -115,47 +105,47 @@ Check file [ms01e.vcf](https://github.com/everestial/phaseRB/blob/master/Example
 <br>
 
 **Phased VCF to HAPLOTYPE converted file**
+Check file [ms01e.phased.haplotype](https://github.com/everestial/phaseRB/blob/master/Example/ms01e_PhaseRB/ms01e.phased.haplotype)
 ```
 CHROM	POS	all-alleles	ms01e:PI	ms01e:PG_al
 2	14690003	A,G	1	G|A
 2	14690020	G,C	1	C|G
 2	14690081	G,T	1	G|T
 2	14690177	T,C	1	C|T
+2	14690931	T,A	2	T|A
+2	14690964	T,A	2	T|A
+2	14691009	A,T	2	A|T
 ```
 <br>
 
 ### Small snippet of HapCut2 phased variants
+Check file [ms01e.HapCut2.phased](https://github.com/everestial/phaseRB/blob/master/Example/ms01e_PhaseRB/ms01e.HapCut2.phased) 
 ```
-BLOCK: offset: 1 len: 8 phased: 4 SPAN: 174 fragments 125
+BLOCK: offset: 1 len: 7 phased: 4 SPAN: 174 fragments 125
 1	0	1	2	14690003	A	G	1/0	0	.	100.00
 2	0	1	2	14690020	G	C	1/0	0	.	100.00
 3	1	0	2	14690081	G	T	0/1	0	.	100.00
-8	0	1	2	14690177	T	C	1/0	0	.	100.00
+7	0	1	2	14690177	T	C	1/0	0	.	100.00
 ******** 
-BLOCK: offset: 17 len: 19 phased: 14 SPAN: 854 fragments 172
-17	0	1	2	15881764	T	C	1/0	0	.	71.64
-20	0	1	2	15881944	C	T	1/0	0	.	100.00
-21	0	1	2	15881974	C	A	1/0	0	.	100.00
-23	1	0	2	15882091	A	T	0/1	0	.	100.00
-24	0	1	2	15882328	T	A	1/0	0	.	100.00
-25	0	1	2	15882364	T	G	1/0	0	.	100.00
-26	0	1	2	15882451	T	C	1/0	0	.	100.00
-27	0	1	2	15882454	T	C	1/0	0	.	100.00
-28	0	1	2	15882493	T	C	1/0	0	.	100.00
-29	0	1	2	15882505	T	A	1/0	0	.	100.00
-31	0	1	2	15882592	G	A	1/0	0	.	100.00
-33	0	1	2	15882607	C	T	1/0	0	.	100.00
-34	0	1	2	15882615	A	G	1/0	0	.	100.00
-35	0	1	2	15882618	G	C	1/0	0	.	100.00
-********
+BLOCK: offset: 14 len: 3 phased: 3 SPAN: 78 fragments 1
+14	0	1	2	14690931	T	A	0/1	0	.	40.00
+15	0	1	2	14690964	T	A	0/1	0	.	40.00
+16	0	1	2	14691009	A	T	0/1	0	.	40.00
+******** 
 ```
+<br>
+If you look at the phased blocks from phaseRB and HapCut2, you can see that they are producing the same results. These consistency is also maintained across other blocks and other sample. There might be some changes due to mapQ and baseq parameter, which may cause the length of phased block to be different between this two methods, but it is unlikely that the haplotype will be switched (except in very rare instances).
 
-If you looks at the phased blocks phaseRB and HapCut2 are producing the same results. These consistency is also maintained across other blocks and other sample. But, there might be some changes due to mapQ and baseq parameter, which may cause the length of phased block to be different between this two methods, but it is unlikely that the haplotype will switched (except in very rare instances).
-
+**Cons of HapCut2:**
 The only downside of HapCut2 for downstream analyses is that the output of HapCut2 isn't exactly in VCF format. So, it will need some extra parsing to:
   - Add phased notation (i.e "|") for the genotype field i.e 1/0 should be converted to 1|0.
   - Add unique Block Index to have a unique ID for each blocks
   - Merge Haplotype Blocks from several sample to create a multisample Haplotype block data.
+  - Prepare custom HAPLOTYPE file to convert into structure required by `phaseExtender`, `phaseStitcher`.
+
+**Pros of HapCut2:**
+  - **C** language implementation, so it is faster.
+  - Provides quality scores for RBphased genotypes.
 
 So, there is a need for extra python parser to convert this haplotype block data to HAPLOTYPE file, which then can be used in phaseExtender and phaseStitcher.
 
@@ -179,7 +169,7 @@ The next step is to infer longer haplotype from each sample. For example, we can
 
 To proceed check out the tutorials for those two application !
 
-**PS:** All this RBphasing can also be done using [method-B](https://github.com/everestial/phaseRB/wiki/ReadBackPhasing-Method-B-using-HapCut2) that utilizes [HapCut2](https://github.com/vibansal/HapCUT2).
+**PS:** All this RBphasing can also be done using [method-A](https://github.com/everestial/phaseRB/wiki/ReadBackPhasing-Method-A-(using-PhaseRB)) that utilizes [phaseRB](https://github.com/everestial/phaseRB).
 
 <br>
 
