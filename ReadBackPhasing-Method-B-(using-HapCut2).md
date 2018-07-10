@@ -135,26 +135,26 @@ BLOCK: offset: 14 len: 3 phased: 3 SPAN: 78 fragments 1
 ```
 <br>
 If you look at the phased blocks from phaseRB and HapCut2, you can see that they are producing the same results. These consistency is also maintained across other blocks and other sample. There might be some changes due to mapQ and baseq parameter, which may cause the length of phased block to be different between this two methods, but it is unlikely that the haplotype will be switched (except in very rare instances).
+<br>
+**Pros of HapCut2:**
+  - **C** language implementation, so it is faster.
+  - Provides quality scores for RBphased genotypes.
 
-**Cons of HapCut2:**
+<br>
+
+**Cons of HapCut2:**  
 The only downside of HapCut2 for downstream analyses is that the output of HapCut2 isn't exactly in VCF format. So, it will need some extra parsing to:
   - Add phased notation (i.e "|") for the genotype field i.e 1/0 should be converted to 1|0.
   - Add unique Block Index to have a unique ID for each blocks
   - Merge Haplotype Blocks from several sample to create a multisample Haplotype block data.
   - Prepare custom HAPLOTYPE file to convert into structure required by `phaseExtender`, `phaseStitcher`.
 
-**Pros of HapCut2:**
-  - **C** language implementation, so it is faster.
-  - Provides quality scores for RBphased genotypes.
-
-So, there is a need for extra python parser to convert this haplotype block data to HAPLOTYPE file, which then can be used in phaseExtender and phaseStitcher.
-
+So, there is a need for extra python parser to convert this haplotype block data to HAPLOTYPE file, which then can be used in phaseExtender and phaseStitcher. This is something that I plan to do in future, if else someone want to contribute to it - You are more than welcome !
 
 ***
 **Important Note:** You can see above that RBphasing with HapCut2 also ignores all the homozygous sites (both homRef and homVar). 
   - These homozygous sites, especially if they are HomVar may be very useful while doing population genomics analyses.
   - Also, it is more beneficial to keep any homozygous genotype (homRef or homVar) rather than treating it as missing. 
-  - So, You may introduce and also add the homozygous genotypes and the phase symbol (i.e **"|"**) using this small python parser [UpdateHomVar](https://github.com/everestial/SmallTools/tree/master/UpdateHomVar). But, **this only works in a per-sample mode**; so we will need to parse each single sample VCFs individually and merge them later on to create multisample VCF. 
 ***
 
 <br>
